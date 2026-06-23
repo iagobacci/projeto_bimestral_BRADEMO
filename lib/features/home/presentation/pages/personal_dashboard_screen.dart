@@ -138,7 +138,7 @@ class PersonalDashboardScreen extends StatelessWidget {
 
   // Função para abrir o modal de contexto de aniversário (Marketing de Relacionamento)
   void _openAniversarioModal(BuildContext context, AlunoEntity aluno, PersonalDashboardController controller) {
-    final String defaultMsg = 'Parabéns, ${aluno.nome.split(' ').first}! Que este novo ciclo traga muita saúde, foco e treinos incríveis. Vamos com tudo! 🎂🎉';
+    final String defaultMsg = 'Parabéns, ${aluno.nome.split(' ').first}! Desejo um ano cheio de saúde e treinos intensos! Bora comemorar na academia? 🎂🎉';
     final messageController = TextEditingController(text: defaultMsg);
 
     showModalBottomSheet(
@@ -435,11 +435,6 @@ class PersonalDashboardScreen extends StatelessWidget {
 
             const SizedBox(height: 28),
 
-            // Ranking de Assiduidade (Leaderboard)
-            LeaderboardWidget(
-              topAlunos: controller.rankingAssiduidade,
-            ),
-
             // 2. Quadro A - Agenda do Dia
             const Row(
               children: [
@@ -471,6 +466,13 @@ class PersonalDashboardScreen extends StatelessWidget {
                   nomeAluno: item['nome'] ?? 'Sem Nome',
                 );
               }),
+
+            const SizedBox(height: 28),
+
+            // Ranking de Assiduidade (Leaderboard)
+            LeaderboardWidget(
+              topAlunos: controller.rankingAssiduidade,
+            ),
 
             const SizedBox(height: 28),
 
