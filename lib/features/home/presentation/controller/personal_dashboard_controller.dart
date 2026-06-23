@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/services/demo_mode.dart';
 import '../../../aluno/domain/repositories/aluno_repository.dart';
 import '../../../aluno/domain/entities/aluno_entity.dart';
 

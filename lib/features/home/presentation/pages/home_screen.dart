@@ -14,6 +14,7 @@ import 'package:trabalho01/features/settings_screen/settings_screen.dart';
 
 import '../../../../core/widgets/custom_bottom_nav.dart'; 
 import '../../../../core/theme/app_theme.dart';
+import 'personal_dashboard_screen.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -191,19 +192,7 @@ class _HomeState extends State<Home> {
                     const SizedBox(height: 20),
                     
                     (_tipoUsuario == 'personal')
-                        ? const Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(40.0),
-                              child: Text(
-                                'Tela inicial',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          )
+                        ? const PersonalDashboardScreen(isNested: true)
                         : Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
