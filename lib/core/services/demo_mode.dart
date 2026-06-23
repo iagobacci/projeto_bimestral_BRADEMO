@@ -10,8 +10,8 @@ class DemoMode {
   // Usuário atual logado (simulado)
   static UserEntity currentUser = UserEntity(
     uid: 'mock_aluno_id',
-    nome: 'João Silva (Demo)',
-    email: 'joao.silva@demo.com',
+    nome: 'Jonas Ribeiro da Rosa',
+    email: 'jonas.ribeiro@demo.com',
     genero: 'Masculino',
     profilePhotoUrl: null,
     tipoUsuario: 'aluno', // Pode ser 'aluno' ou 'personal'
@@ -21,8 +21,8 @@ class DemoMode {
   static final List<AlunoEntity> alunos = [
     AlunoEntity(
       id: 'mock_aluno_id',
-      nome: 'João Silva (Demo)',
-      email: 'joao.silva@demo.com',
+      nome: 'Jonas Ribeiro da Rosa',
+      email: 'jonas.ribeiro@demo.com',
       telefone: '(11) 99999-9999',
       dataNascimento: DateTime.now().subtract(const Duration(days: 365 * 21)), // 21 anos
       genero: 'Masculino',
@@ -31,10 +31,13 @@ class DemoMode {
       personalId: 'mock_personal_id',
       userId: 'mock_aluno_id',
       createdAt: DateTime.now().subtract(const Duration(days: 30)),
+      alunoStatus: 'estagnado',
+      mensalidadePendente: false,
+      valorPendente: 0.0,
     ),
     AlunoEntity(
       id: 'mock_aluno_2',
-      nome: 'Maria Souza (Demo)',
+      nome: 'Maria Souza',
       email: 'maria.souza@demo.com',
       telefone: '(11) 98888-8888',
       dataNascimento: DateTime.now().subtract(const Duration(days: 365 * 24)), // 24 anos
@@ -44,6 +47,9 @@ class DemoMode {
       personalId: 'mock_personal_id',
       userId: 'mock_aluno_2',
       createdAt: DateTime.now().subtract(const Duration(days: 15)),
+      alunoStatus: 'normal',
+      mensalidadePendente: true,
+      valorPendente: 150.0,
     ),
   ];
 
