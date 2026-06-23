@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/services/demo_mode.dart';
 import '../controller/atividade_controller.dart';
 import '../../domain/entities/atividade_entity.dart';
 import '../../../aluno/presentation/controller/aluno_controller.dart';
@@ -59,6 +60,13 @@ class _AtividadeFormScreenState extends State<AtividadeFormScreen> {
   }
 
   Future<void> _loadTipoUsuario() async {
+    if (DemoMode.isDemoMode) {
+      setState(() {
+        _tipoUsuario = DemoMode.currentUser.tipoUsuario ?? 'aluno';
+      });
+      return;
+    }
+
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
       try {
@@ -297,6 +305,13 @@ class _AtividadeFormScreenState extends State<AtividadeFormScreen> {
     // Se for aluno, obter automaticamente o alunoId
     if (_tipoUsuario == 'aluno' && _selectedAlunoId == null && widget.preSelectedAlunoId == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (DemoMode.isDemoMode) {
+          setState(() {
+            _selectedAlunoId = DemoMode.currentUser.uid;
+          });
+          return;
+        }
+
         final user = FirebaseAuth.instance.currentUser;
         if (user != null) {
           try {

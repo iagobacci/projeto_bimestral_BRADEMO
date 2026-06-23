@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/services/demo_mode.dart';
 import '../../../../core/theme/app_theme.dart' show baseGreen, scaffoldBackground, textPrimary, textSecondary, cardBackgroundAlt;
 import '../../../aluno/presentation/controller/aluno_controller.dart';
 import '../../../atividade/presentation/controller/atividade_controller.dart';
@@ -31,6 +32,21 @@ class _RelatoriosScreenState extends State<RelatoriosScreen> {
   }
 
   Future<void> _loadTipoUsuario() async {
+    if (DemoMode.isDemoMode) {
+      setState(() {
+        _tipoUsuario = DemoMode.currentUser.tipoUsuario ?? 'aluno';
+        _isLoadingTipoUsuario = false;
+        if (_tipoUsuario == 'aluno') {
+          _selectedAlunoId = DemoMode.currentUser.uid;
+        }
+      });
+      if (_selectedAlunoId != null) {
+        context.read<AtividadeController>().loadAtividadesByAluno(_selectedAlunoId!);
+        context.read<MedicaoController>().loadMedicoesByAluno(_selectedAlunoId!);
+      }
+      return;
+    }
+
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
       try {

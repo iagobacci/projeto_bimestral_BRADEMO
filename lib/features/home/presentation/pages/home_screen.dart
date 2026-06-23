@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/services/demo_mode.dart';
 
 import 'package:fl_chart/fl_chart.dart'; 
 
@@ -41,6 +42,14 @@ class _HomeState extends State<Home> {
   }
 
   Future<void> _loadTipoUsuario() async {
+    if (DemoMode.isDemoMode) {
+      setState(() {
+        _tipoUsuario = DemoMode.currentUser.tipoUsuario ?? 'aluno';
+        _isLoadingTipoUsuario = false;
+      });
+      return;
+    }
+
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
       try {
