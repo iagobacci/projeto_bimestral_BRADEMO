@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/services/demo_mode.dart';
 import '../../../aluno/domain/repositories/aluno_repository.dart';
 import '../../../aluno/domain/entities/aluno_entity.dart';
+import '../../../atividade/domain/entities/atividade_entity.dart';
+import '../../../medicao/domain/entities/medicao_entity.dart';
 
 class PersonalDashboardController extends ChangeNotifier {
   final AlunoRepository alunoRepository;
@@ -24,8 +28,90 @@ class PersonalDashboardController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _alunos = await alunoRepository.getAllAlunos();
+      final fetchedAlunos = await alunoRepository.getAllAlunos();
+      final List<AlunoEntity> processedAlunos = [];
+
+      final now = DateTime.now();
+
+      for (var aluno in fetchedAlunos) {
+        final alunoId = aluno.id;
+        if (alunoId == null) {
+          processedAlunos.add(aluno);
+          continue;
+        }
+
+        List<AtividadeEntity> activities = [];
+        List<MedicaoEntity> measurements = [];
+
+        // 1. Busca atividades e medições (Firestore ou DemoMode)
+        if (DemoMode.isDemoMode) {
+          activities = DemoMode.atividades.where((a) => a.alunoId == alunoId).toList();
+          measurements = DemoMode.medicoes.where((m) => m.alunoId == alunoId).toList();
+        } else {
+          try {
+            final activitiesSnapshot = await FirebaseFirestore.instance
+                .collection('atividades')
+                .where('alunoId', isEqualTo: alunoId)
+                .get();
+            activities = activitiesSnapshot.docs
+                .map((doc) => AtividadeEntity.fromMap(doc.id, doc.data()))
+                .toList();
+
+            final medicoesSnapshot = await FirebaseFirestore.instance
+                .collection('medicoes')
+                .where('alunoId', isEqualTo: alunoId)
+                .get();
+            measurements = medicoesSnapshot.docs
+                .map((doc) => MedicaoEntity.fromMap(doc.id, doc.data()))
+                .toList();
+          } catch (e) {
+            debugPrint("Erro ao buscar dados do Firestore para o aluno $alunoId: $e");
+          }
+        }
+
+        // 2. Lógica de Estagnação (última atividade há mais de 7 dias)
+        String currentStatus = 'normal';
+        
+        if (activities.isNotEmpty) {
+          // Achar a data da última atividade
+          DateTime latestActivityDate = activities
+              .map((a) => a.dataAtividade)
+              .reduce((value, element) => value.isAfter(element) ? value : element);
+              
+          if (now.difference(latestActivityDate).inDays > 7) {
+            currentStatus = 'estagnado';
+          }
+        } else {
+          // Se não possui atividades e a conta foi criada há mais de 7 dias
+          if (now.difference(aluno.createdAt).inDays > 7) {
+            currentStatus = 'estagnado';
+          }
+        }
+
+        // 3. Lógica de Performance (Média BPM na última semana superior ao histórico anterior)
+        if (currentStatus == 'normal' && measurements.isNotEmpty) {
+          final oneWeekAgo = now.subtract(const Duration(days: 7));
+          
+          final lastWeekMedicoes = measurements.where((m) => m.dataMedicao.isAfter(oneWeekAgo)).toList();
+          final historyMedicoes = measurements.where((m) => m.dataMedicao.isBefore(oneWeekAgo)).toList();
+
+          if (lastWeekMedicoes.isNotEmpty && historyMedicoes.isNotEmpty) {
+            final double avgLastWeek = lastWeekMedicoes.fold(0.0, (acc, m) => acc + m.batimentosPorMinuto) / lastWeekMedicoes.length;
+            final double avgHistory = historyMedicoes.fold(0.0, (acc, m) => acc + m.batimentosPorMinuto) / historyMedicoes.length;
+
+            // Se a média de BPM estiver anormalmente mais elevada que o histórico anterior (limiar de +10 BPM)
+            if (avgLastWeek > avgHistory + 10) {
+              currentStatus = 'queda';
+            }
+          }
+        }
+
+        processedAlunos.add(aluno.copyWith(alunoStatus: currentStatus));
+      }
+
+      _alunos = processedAlunos;
     } catch (e) {
+      debugPrint("Erro ao carregar dados do dashboard: $e");
       _alunos = [];
     }
 

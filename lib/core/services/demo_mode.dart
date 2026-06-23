@@ -54,45 +54,60 @@ class DemoMode {
   ];
 
   static final List<AtividadeEntity> atividades = [
+    // Atividades antigas de Jonas (para marcar como estagnado)
     AtividadeEntity(
       id: 'act_1',
       alunoId: 'mock_aluno_id',
       tipo: 'Corrida',
       descricao: 'Corrida matinal leve',
-      dataAtividade: DateTime.now().subtract(const Duration(hours: 4)),
+      dataAtividade: DateTime.now().subtract(const Duration(days: 9)),
       duracaoMinutos: 35.0,
       distanciaMetros: 5200.0,
       calorias: 320,
       passos: 6200,
-      createdAt: DateTime.now().subtract(const Duration(hours: 4)),
+      createdAt: DateTime.now().subtract(const Duration(days: 9)),
     ),
     AtividadeEntity(
       id: 'act_2',
       alunoId: 'mock_aluno_id',
       tipo: 'Caminhada',
       descricao: 'Caminhada no parque',
-      dataAtividade: DateTime.now().subtract(const Duration(days: 1)),
+      dataAtividade: DateTime.now().subtract(const Duration(days: 10)),
       duracaoMinutos: 50.0,
       distanciaMetros: 4100.0,
       calorias: 210,
       passos: 5100,
-      createdAt: DateTime.now().subtract(const Duration(days: 1)),
+      createdAt: DateTime.now().subtract(const Duration(days: 10)),
     ),
     AtividadeEntity(
       id: 'act_3',
       alunoId: 'mock_aluno_id',
       tipo: 'Ciclismo',
       descricao: 'Treino de bike',
-      dataAtividade: DateTime.now().subtract(const Duration(days: 2)),
+      dataAtividade: DateTime.now().subtract(const Duration(days: 12)),
       duracaoMinutos: 45.0,
       distanciaMetros: 12000.0,
       calorias: 450,
+      passos: 0,
+      createdAt: DateTime.now().subtract(const Duration(days: 12)),
+    ),
+    // Atividade recente de Maria (para não ser estagnada, mas testar performance)
+    AtividadeEntity(
+      id: 'act_4',
+      alunoId: 'mock_aluno_2',
+      tipo: 'Funcional',
+      descricao: 'Treino funcional de perna',
+      dataAtividade: DateTime.now().subtract(const Duration(days: 2)),
+      duracaoMinutos: 40.0,
+      distanciaMetros: 0.0,
+      calorias: 280,
       passos: 0,
       createdAt: DateTime.now().subtract(const Duration(days: 2)),
     ),
   ];
 
   static final List<MedicaoEntity> medicoes = [
+    // Medições antigas de Jonas
     MedicaoEntity(
       id: 'med_1',
       alunoId: 'mock_aluno_id',
@@ -102,9 +117,9 @@ class DemoMode {
       temperatura: 36.4,
       latitude: -23.55052,
       longitude: -46.633308,
-      observacoes: 'Sensação de bem-estar após o descanso.',
-      dataMedicao: DateTime.now().subtract(const Duration(hours: 2)),
-      createdAt: DateTime.now().subtract(const Duration(hours: 2)),
+      observacoes: 'Sensação de bem-estar.',
+      dataMedicao: DateTime.now().subtract(const Duration(days: 9)),
+      createdAt: DateTime.now().subtract(const Duration(days: 9)),
     ),
     MedicaoEntity(
       id: 'med_2',
@@ -116,21 +131,49 @@ class DemoMode {
       latitude: -23.55052,
       longitude: -46.633308,
       observacoes: 'Medição pós-caminhada.',
+      dataMedicao: DateTime.now().subtract(const Duration(days: 10)),
+      createdAt: DateTime.now().subtract(const Duration(days: 10)),
+    ),
+    // Medições de Maria (recentes com BPM elevado, antigas normais -> Queda)
+    MedicaoEntity(
+      id: 'med_4',
+      alunoId: 'mock_aluno_2',
+      batimentosPorMinuto: 95, // Média da semana: ~94 BPM
+      pressaoSistolica: 121.0,
+      pressaoDiastolica: 81.0,
+      temperatura: 36.5,
       dataMedicao: DateTime.now().subtract(const Duration(days: 1)),
       createdAt: DateTime.now().subtract(const Duration(days: 1)),
     ),
     MedicaoEntity(
-      id: 'med_3',
-      alunoId: 'mock_aluno_id',
-      batimentosPorMinuto: 70,
-      pressaoSistolica: 118.0,
-      pressaoDiastolica: 78.0,
-      temperatura: 36.3,
-      latitude: -23.55052,
-      longitude: -46.633308,
-      observacoes: 'Medição ao acordar.',
+      id: 'med_5',
+      alunoId: 'mock_aluno_2',
+      batimentosPorMinuto: 93,
+      pressaoSistolica: 119.0,
+      pressaoDiastolica: 79.0,
+      temperatura: 36.4,
       dataMedicao: DateTime.now().subtract(const Duration(days: 2)),
       createdAt: DateTime.now().subtract(const Duration(days: 2)),
+    ),
+    MedicaoEntity(
+      id: 'med_6',
+      alunoId: 'mock_aluno_2',
+      batimentosPorMinuto: 72, // Histórico antigo: ~73.5 BPM
+      pressaoSistolica: 120.0,
+      pressaoDiastolica: 80.0,
+      temperatura: 36.2,
+      dataMedicao: DateTime.now().subtract(const Duration(days: 9)),
+      createdAt: DateTime.now().subtract(const Duration(days: 9)),
+    ),
+    MedicaoEntity(
+      id: 'med_7',
+      alunoId: 'mock_aluno_2',
+      batimentosPorMinuto: 75,
+      pressaoSistolica: 122.0,
+      pressaoDiastolica: 82.0,
+      temperatura: 36.3,
+      dataMedicao: DateTime.now().subtract(const Duration(days: 10)),
+      createdAt: DateTime.now().subtract(const Duration(days: 10)),
     ),
   ];
 }
