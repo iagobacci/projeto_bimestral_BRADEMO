@@ -118,38 +118,27 @@ class PersonalDashboardController extends ChangeNotifier {
           }
         }
 
-        processedAlunos.add(aluno.copyWith(alunoStatus: currentStatus));
+        final int activeCount;
+        if (DemoMode.isDemoMode) {
+          activeCount = aluno.atividadesContagemSemana;
+        } else {
+          final oneWeekAgo = now.subtract(const Duration(days: 7));
+          activeCount = activities.where((a) => a.dataAtividade.isAfter(oneWeekAgo)).length;
+        }
+
+        processedAlunos.add(aluno.copyWith(
+          alunoStatus: currentStatus,
+          atividadesContagemSemana: activeCount,
+        ));
       }
 
       _alunos = processedAlunos;
 
       // Calculando o leaderboard de assiduidade baseados nas atividades na última semana
-      final List<Map<String, dynamic>> tempLeaderboard = [];
-      for (var student in processedAlunos) {
-        final studentId = student.id;
-        if (studentId == null) continue;
-        
-        List<AtividadeEntity> studentActivities = [];
-        if (DemoMode.isDemoMode) {
-          studentActivities = DemoMode.atividades.where((a) => a.alunoId == studentId).toList();
-        } else {
-          try {
-            final snap = await FirebaseFirestore.instance
-                .collection('atividades')
-                .where('alunoId', isEqualTo: studentId)
-                .get();
-            studentActivities = snap.docs.map((doc) => AtividadeEntity.fromMap(doc.id, doc.data())).toList();
-          } catch (_) {}
-        }
-        
-        final oneWeekAgo = now.subtract(const Duration(days: 7));
-        final activeCount = studentActivities.where((a) => a.dataAtividade.isAfter(oneWeekAgo)).length;
-        
-        tempLeaderboard.add({
-          'nome': student.nome,
-          'quantidade': activeCount,
-        });
-      }
+      final List<Map<String, dynamic>> tempLeaderboard = processedAlunos.map((student) => {
+        'nome': student.nome,
+        'quantidade': student.atividadesContagemSemana,
+      }).toList();
       tempLeaderboard.sort((a, b) => (b['quantidade'] as int).compareTo(a['quantidade'] as int));
       _leaderboard = tempLeaderboard.take(3).toList();
 

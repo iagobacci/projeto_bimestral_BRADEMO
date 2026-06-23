@@ -34,6 +34,7 @@ class DemoMode {
       alunoStatus: 'estagnado',
       mensalidadePendente: false,
       valorPendente: 0.0,
+      atividadesContagemSemana: 1,
     ),
     AlunoEntity(
       id: 'mock_aluno_2',
@@ -50,6 +51,24 @@ class DemoMode {
       alunoStatus: 'normal',
       mensalidadePendente: true,
       valorPendente: 150.0,
+      atividadesContagemSemana: 4,
+    ),
+    AlunoEntity(
+      id: 'mock_aluno_3',
+      nome: 'Carlos Eduardo',
+      email: 'carlos.eduardo@demo.com',
+      telefone: '(11) 97777-7777',
+      dataNascimento: DateTime(DateTime.now().year - 28, 9, 10),
+      genero: 'Masculino',
+      peso: 82.0,
+      altura: 1.80,
+      personalId: 'mock_personal_id',
+      userId: 'mock_aluno_3',
+      createdAt: DateTime.now().subtract(const Duration(days: 20)),
+      alunoStatus: 'normal',
+      mensalidadePendente: false,
+      valorPendente: 0.0,
+      atividadesContagemSemana: 2,
     ),
   ];
 
@@ -134,11 +153,11 @@ class DemoMode {
       dataMedicao: DateTime.now().subtract(const Duration(days: 10)),
       createdAt: DateTime.now().subtract(const Duration(days: 10)),
     ),
-    // Medições de Maria (recentes com BPM elevado, antigas normais -> Queda)
+    // Medições de Maria (recentes normais para não disparar alerta de Queda)
     MedicaoEntity(
       id: 'med_4',
       alunoId: 'mock_aluno_2',
-      batimentosPorMinuto: 95, // Média da semana: ~94 BPM
+      batimentosPorMinuto: 74, // Normalizado
       pressaoSistolica: 121.0,
       pressaoDiastolica: 81.0,
       temperatura: 36.5,
@@ -148,7 +167,7 @@ class DemoMode {
     MedicaoEntity(
       id: 'med_5',
       alunoId: 'mock_aluno_2',
-      batimentosPorMinuto: 93,
+      batimentosPorMinuto: 73, // Normalizado
       pressaoSistolica: 119.0,
       pressaoDiastolica: 79.0,
       temperatura: 36.4,

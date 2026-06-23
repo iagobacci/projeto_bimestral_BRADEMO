@@ -14,6 +14,7 @@ class AlunoEntity {
   final String? alunoStatus; // 'estagnado', 'queda', 'normal'
   final bool mensalidadePendente;
   final double valorPendente;
+  final int atividadesContagemSemana;
 
   AlunoEntity({
     this.id,
@@ -31,6 +32,7 @@ class AlunoEntity {
     this.alunoStatus = 'normal',
     this.mensalidadePendente = false,
     this.valorPendente = 0.0,
+    this.atividadesContagemSemana = 0,
   });
 
   Map<String, dynamic> toMap() {
@@ -49,6 +51,7 @@ class AlunoEntity {
       'alunoStatus': alunoStatus,
       'mensalidadePendente': mensalidadePendente,
       'valorPendente': valorPendente,
+      'atividadesContagemSemana': atividadesContagemSemana,
     };
   }
 
@@ -69,6 +72,7 @@ class AlunoEntity {
       alunoStatus: map['alunoStatus'] ?? 'normal',
       mensalidadePendente: map['mensalidadePendente'] ?? false,
       valorPendente: map['valorPendente']?.toDouble() ?? 0.0,
+      atividadesContagemSemana: map['atividadesContagemSemana']?.toInt() ?? 0,
     );
   }
 
@@ -88,6 +92,7 @@ class AlunoEntity {
     String? alunoStatus,
     bool? mensalidadePendente,
     double? valorPendente,
+    int? atividadesContagemSemana,
   }) {
     return AlunoEntity(
       id: id ?? this.id,
@@ -105,6 +110,7 @@ class AlunoEntity {
       alunoStatus: alunoStatus ?? this.alunoStatus,
       mensalidadePendente: mensalidadePendente ?? this.mensalidadePendente,
       valorPendente: valorPendente ?? this.valorPendente,
+      atividadesContagemSemana: atividadesContagemSemana ?? this.atividadesContagemSemana,
     );
   }
 }
