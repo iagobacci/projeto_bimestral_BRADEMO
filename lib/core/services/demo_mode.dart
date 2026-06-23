@@ -24,7 +24,7 @@ class DemoMode {
       nome: 'Jonas Ribeiro da Rosa',
       email: 'jonas.ribeiro@demo.com',
       telefone: '(11) 99999-9999',
-      dataNascimento: DateTime.now().subtract(const Duration(days: 365 * 21)), // 21 anos
+      dataNascimento: DateTime(DateTime.now().year - 21, 6, 24), // 21 anos (Amanhã)
       genero: 'Masculino',
       peso: 76.5,
       altura: 1.78,
@@ -40,7 +40,7 @@ class DemoMode {
       nome: 'Maria Souza',
       email: 'maria.souza@demo.com',
       telefone: '(11) 98888-8888',
-      dataNascimento: DateTime.now().subtract(const Duration(days: 365 * 24)), // 24 anos
+      dataNascimento: DateTime(DateTime.now().year - 24, 6, 23), // 24 anos (Hoje!)
       genero: 'Feminino',
       peso: 60.2,
       altura: 1.65,

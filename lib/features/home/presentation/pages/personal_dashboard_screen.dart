@@ -135,6 +135,120 @@ class PersonalDashboardScreen extends StatelessWidget {
     );
   }
 
+  // Função para abrir o modal de contexto de aniversário (Marketing de Relacionamento)
+  void _openAniversarioModal(BuildContext context, AlunoEntity aluno, PersonalDashboardController controller) {
+    final String defaultMsg = 'Parabéns, ${aluno.nome.split(' ').first}! Que este novo ciclo traga muita saúde, foco e treinos incríveis. Vamos com tudo! 🎂🎉';
+    final messageController = TextEditingController(text: defaultMsg);
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: cardBackgroundAlt,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      isScrollControlled: true,
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+            top: 24,
+            left: 20,
+            right: 20,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Enviar Parabéns (WhatsApp)',
+                    style: TextStyle(
+                      color: textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: textTertiary),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Esta mensagem comemorativa será enviada para o WhatsApp do aluno:',
+                style: TextStyle(color: textSecondary, fontSize: 14),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: messageController,
+                maxLines: 4,
+                style: const TextStyle(color: textPrimary, fontSize: 14),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: widgetsColor,
+                  enabledBorder: OutlineInputBorder(
+                    borderSide: const BorderSide(color: Colors.white12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: const BorderSide(color: baseGreen),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: baseGreen,
+                    foregroundColor: Colors.black,
+                  ),
+                  onPressed: () async {
+                    Navigator.pop(context);
+                    
+                    final actionId = 'birthday_${aluno.id}';
+                    controller.setLoadingState(actionId, true);
+
+                    // Dispara o WhatsApp com o parabéns
+                    await controller.dispararWhatsApp(
+                      telefone: aluno.telefone ?? '',
+                      mensagem: messageController.text,
+                    );
+
+                    controller.setLoadingState(actionId, false);
+
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Row(
+                            children: const [
+                              Icon(Icons.cake, color: Colors.black),
+                              SizedBox(width: 8),
+                              Text('Mensagem de parabéns enviada com sucesso!', style: TextStyle(color: Colors.black)),
+                            ],
+                          ),
+                          backgroundColor: baseGreen,
+                          duration: const Duration(seconds: 3),
+                        ),
+                      );
+                    }
+                  },
+                  child: const Text('Enviar Parabéns'),
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   // Função para simular disparo de cobrança Pix/Mensalidade (Quadro C)
   void _dispararCobranca(BuildContext context, AlunoEntity aluno, PersonalDashboardController controller) async {
     final actionId = 'cobranca_${aluno.id}';

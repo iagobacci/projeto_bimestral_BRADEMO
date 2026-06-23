@@ -11,6 +11,7 @@ class PersonalDashboardController extends ChangeNotifier {
   final AlunoRepository alunoRepository;
 
   List<AlunoEntity> _alunos = [];
+  List<Map<String, dynamic>> _leaderboard = [];
   bool _isLoading = false;
   
   // Mapa de estado para simular carregamento de botões/ações específicas (ex: whatsapp ou cobrança)
@@ -22,6 +23,17 @@ class PersonalDashboardController extends ChangeNotifier {
 
   bool get isLoading => _isLoading;
   Map<String, bool> get loadingStates => _loadingStates;
+
+  List<Map<String, dynamic>> get leaderboard => _leaderboard;
+
+  List<AlunoEntity> get aniversariantes {
+    final now = DateTime.now();
+    return _alunos.where((aluno) => aluno.dataNascimento.day == now.day && aluno.dataNascimento.month == now.month).toList();
+  }
+
+  double get faturamentoPrevisto => _alunos.length * 150.0;
+  double get faturamentoRecebido => _alunos.where((a) => !a.mensalidadePendente).length * 150.0;
+  double get taxaChurnPrevista => (_alunos.isEmpty) ? 0.0 : (alunosEmAlerta.length / _alunos.length) * 100.0;
 
   Future<void> loadDashboardData() async {
     _isLoading = true;
@@ -110,9 +122,41 @@ class PersonalDashboardController extends ChangeNotifier {
       }
 
       _alunos = processedAlunos;
+
+      // Calculando o leaderboard de assiduidade baseados nas atividades na última semana
+      final List<Map<String, dynamic>> tempLeaderboard = [];
+      for (var student in processedAlunos) {
+        final studentId = student.id;
+        if (studentId == null) continue;
+        
+        List<AtividadeEntity> studentActivities = [];
+        if (DemoMode.isDemoMode) {
+          studentActivities = DemoMode.atividades.where((a) => a.alunoId == studentId).toList();
+        } else {
+          try {
+            final snap = await FirebaseFirestore.instance
+                .collection('atividades')
+                .where('alunoId', isEqualTo: studentId)
+                .get();
+            studentActivities = snap.docs.map((doc) => AtividadeEntity.fromMap(doc.id, doc.data())).toList();
+          } catch (_) {}
+        }
+        
+        final oneWeekAgo = now.subtract(const Duration(days: 7));
+        final activeCount = studentActivities.where((a) => a.dataAtividade.isAfter(oneWeekAgo)).length;
+        
+        tempLeaderboard.add({
+          'nome': student.nome,
+          'quantidade': activeCount,
+        });
+      }
+      tempLeaderboard.sort((a, b) => (b['quantidade'] as int).compareTo(a['quantidade'] as int));
+      _leaderboard = tempLeaderboard.take(3).toList();
+
     } catch (e) {
       debugPrint("Erro ao carregar dados do dashboard: $e");
       _alunos = [];
+      _leaderboard = [];
     }
 
     _isLoading = false;
