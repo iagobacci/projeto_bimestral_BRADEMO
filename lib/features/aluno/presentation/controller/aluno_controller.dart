@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/services/demo_mode.dart';
 import '../../domain/entities/aluno_entity.dart';
 import '../../domain/repositories/aluno_repository.dart';
 
@@ -37,6 +38,28 @@ class AlunoController extends ChangeNotifier {
     _isLoading = true;
     _error = null;
     notifyListeners();
+
+    if (DemoMode.isDemoMode) {
+      try {
+        final mockUserId = 'aluno_${DateTime.now().millisecondsSinceEpoch}';
+        final newAluno = aluno.copyWith(
+          id: mockUserId,
+          userId: mockUserId,
+          personalId: DemoMode.currentUser.tipoUsuario == 'personal' ? DemoMode.currentUser.uid : null,
+          createdAt: DateTime.now(),
+        );
+        await repository.createAluno(newAluno);
+        await loadAlunos();
+        _isLoading = false;
+        notifyListeners();
+        return true;
+      } catch (e) {
+        _error = e.toString();
+        _isLoading = false;
+        notifyListeners();
+        return false;
+      }
+    }
 
     try {
       String? userId;
