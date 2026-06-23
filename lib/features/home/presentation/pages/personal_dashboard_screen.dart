@@ -2,12 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../controller/personal_dashboard_controller.dart';
+import '../controller/home_controller.dart';
 import '../widgets/dashboard_cards.dart';
 import '../../../aluno/domain/entities/aluno_entity.dart';
 
 class PersonalDashboardScreen extends StatelessWidget {
   final bool isNested;
-  const PersonalDashboardScreen({super.key, this.isNested = false});
+  final Widget? drawer;
+  final Widget? bottomNavigationBar;
+
+  const PersonalDashboardScreen({
+    super.key,
+    this.isNested = false,
+    this.drawer,
+    this.bottomNavigationBar,
+  });
 
   // Função para abrir o modal de contexto para incentivar o aluno (Quadro B)
   void _openIncentivoModal(BuildContext context, AlunoEntity aluno, PersonalDashboardController controller) {
@@ -166,6 +175,77 @@ class PersonalDashboardScreen extends StatelessWidget {
         final contentColumn = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (!isNested) ...[
+              // Cabeçalho para o Personal Trainer (quando não aninhado)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Builder(
+                        builder: (context) => GestureDetector(
+                          onTap: () {
+                            Scaffold.of(context).openDrawer();
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: const BoxDecoration(
+                              color: baseGreen,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const CircleAvatar(
+                              radius: 25,
+                              backgroundImage: AssetImage('assets/images/profile.png'),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text("Bem-Vindo de Volta!", style: TextStyle(color: Colors.white70, fontSize: 14)),
+                          Consumer<HomeController>(
+                            builder: (context, homeCtrl, _) {
+                              return Text(
+                                homeCtrl.userName,
+                                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Consumer<HomeController>(
+                        builder: (context, homeCtrl, _) => GestureDetector(
+                          onTap: () async {
+                            await homeCtrl.forceRefresh();
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Dados atualizados!'),
+                                  backgroundColor: Color.fromRGBO(41, 227, 60, 1),
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                          },
+                          child: const Icon(Icons.refresh, color: Colors.white, size: 28),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Icon(Icons.search, color: Colors.white, size: 28),
+                      const SizedBox(width: 12),
+                      const Icon(Icons.notifications, color: Colors.white, size: 28),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+            ],
             // 1. Quadro A/B - Alertas Críticos de Performance/Retenção
             const Row(
               children: [
@@ -282,8 +362,10 @@ class PersonalDashboardScreen extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: Colors.black,
+          drawer: drawer,
+          bottomNavigationBar: bottomNavigationBar,
           body: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: contentColumn,
           ),
         );
