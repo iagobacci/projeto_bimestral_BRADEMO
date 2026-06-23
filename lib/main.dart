@@ -14,6 +14,7 @@ import 'features/form_screen/presentation/pages/form_screen.dart';
 import 'features/form_screen/presentation/pages/login_screen.dart';
 
 import 'features/home/presentation/controller/home_controller.dart';
+import 'features/home/presentation/controller/personal_dashboard_controller.dart';
 import 'features/home/presentation/pages/home_screen.dart';
 
 import 'features/activity/presentation/controller/activity_controller.dart';
@@ -120,6 +121,11 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AlunoController(alunoRepository)),
         ChangeNotifierProvider(create: (_) => AtividadeController(atividadeRepository)),
         ChangeNotifierProvider(create: (_) => MedicaoController(medicaoRepository)),
+        ChangeNotifierProvider(
+          create: (_) => PersonalDashboardController(
+            alunoRepository: alunoRepository,
+          ),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
