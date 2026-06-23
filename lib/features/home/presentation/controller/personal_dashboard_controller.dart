@@ -11,7 +11,6 @@ class PersonalDashboardController extends ChangeNotifier {
   final AlunoRepository alunoRepository;
 
   List<AlunoEntity> _alunos = [];
-  List<Map<String, dynamic>> _leaderboard = [];
   bool _isLoading = false;
   
   // Mapa de estado para simular carregamento de botões/ações específicas (ex: whatsapp ou cobrança)
@@ -24,11 +23,15 @@ class PersonalDashboardController extends ChangeNotifier {
   bool get isLoading => _isLoading;
   Map<String, bool> get loadingStates => _loadingStates;
 
-  List<Map<String, dynamic>> get leaderboard => _leaderboard;
-
-  List<AlunoEntity> get aniversariantes {
+  List<AlunoEntity> get aniversariantesDeHoje {
     final now = DateTime.now();
     return _alunos.where((aluno) => aluno.dataNascimento.day == now.day && aluno.dataNascimento.month == now.month).toList();
+  }
+
+  List<AlunoEntity> get rankingAssiduidade {
+    final list = List<AlunoEntity>.from(_alunos);
+    list.sort((a, b) => b.atividadesContagemSemana.compareTo(a.atividadesContagemSemana));
+    return list.take(3).toList();
   }
 
   double get faturamentoPrevisto => _alunos.length * 150.0;
@@ -134,18 +137,9 @@ class PersonalDashboardController extends ChangeNotifier {
 
       _alunos = processedAlunos;
 
-      // Calculando o leaderboard de assiduidade baseados nas atividades na última semana
-      final List<Map<String, dynamic>> tempLeaderboard = processedAlunos.map((student) => {
-        'nome': student.nome,
-        'quantidade': student.atividadesContagemSemana,
-      }).toList();
-      tempLeaderboard.sort((a, b) => (b['quantidade'] as int).compareTo(a['quantidade'] as int));
-      _leaderboard = tempLeaderboard.take(3).toList();
-
     } catch (e) {
       debugPrint("Erro ao carregar dados do dashboard: $e");
       _alunos = [];
-      _leaderboard = [];
     }
 
     _isLoading = false;

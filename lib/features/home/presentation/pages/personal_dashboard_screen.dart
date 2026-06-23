@@ -375,7 +375,7 @@ class PersonalDashboardScreen extends StatelessWidget {
   }
 
   Widget _buildAniversariantesCard(BuildContext context, PersonalDashboardController controller) {
-    final aniversariantes = controller.aniversariantes;
+    final aniversariantes = controller.aniversariantesDeHoje;
     if (aniversariantes.isEmpty) return const SizedBox.shrink();
 
     return Container(
@@ -479,7 +479,7 @@ class PersonalDashboardScreen extends StatelessWidget {
   }
 
   Widget _buildLeaderboardCard(BuildContext context, PersonalDashboardController controller) {
-    final leaderboard = controller.leaderboard;
+    final leaderboard = controller.rankingAssiduidade;
     if (leaderboard.isEmpty) return const SizedBox.shrink();
 
     return Container(
@@ -513,8 +513,8 @@ class PersonalDashboardScreen extends StatelessWidget {
             final index = entry.key;
             final item = entry.value;
             final rank = index + 1;
-            final nome = item['nome'] ?? 'Sem Nome';
-            final quantidade = item['quantidade'] ?? 0;
+            final nome = item.nome;
+            final quantidade = item.atividadesContagemSemana;
 
             Color rankColor;
             IconData rankIcon;
