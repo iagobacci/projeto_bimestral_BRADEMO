@@ -44,17 +44,25 @@ import 'firebase_options.dart' show DefaultFirebaseOptions;
 import 'features/authentication/data/datasources/auth_firebase_datasource.dart'; 
 import 'features/form_screen/data/repositories/auth_repository_impl.dart'; 
 
+import 'features/aluno/domain/repositories/aluno_repository.dart';
+import 'features/atividade/domain/repositories/atividade_repository.dart';
+import 'features/medicao/domain/repositories/medicao_repository.dart';
+import 'core/services/demo_mode.dart';
+import 'core/services/demo_mock_repositories.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform, 
-  );
-
-  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-
-  await NotificationService().initialize();
+  try {
+    await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform, 
+    );
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    await NotificationService().initialize();
+  } catch (e) {
+    debugPrint("Erro ao inicializar Firebase (App rodará em modo Demo): $e");
+    DemoMode.isDemoMode = true;
+  }
   
   runApp(const MyApp()); 
 }
@@ -65,17 +73,29 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Configurando as dependências do app
-    final authDataSource = AuthFirebaseDataSource();
-    final authRepository = AuthRepositoryImpl(authDataSource);
-    
-    final alunoDataSource = AlunoFirebaseDataSource();
-    final alunoRepository = AlunoRepositoryImpl(alunoDataSource);
-    
-    final atividadeDataSource = AtividadeFirebaseDataSource();
-    final atividadeRepository = AtividadeRepositoryImpl(atividadeDataSource);
-    
-    final medicaoDataSource = MedicaoFirebaseDataSource();
-    final medicaoRepository = MedicaoRepositoryImpl(medicaoDataSource);
+    final AuthRepositoryImpl authRepository;
+    final AlunoRepository alunoRepository;
+    final AtividadeRepository atividadeRepository;
+    final MedicaoRepository medicaoRepository;
+
+    if (DemoMode.isDemoMode) {
+      authRepository = MockAuthRepository();
+      alunoRepository = MockAlunoRepository();
+      atividadeRepository = MockAtividadeRepository();
+      medicaoRepository = MockMedicaoRepository();
+    } else {
+      final authDataSource = AuthFirebaseDataSource();
+      authRepository = AuthRepositoryImpl(authDataSource);
+      
+      final alunoDataSource = AlunoFirebaseDataSource();
+      alunoRepository = AlunoRepositoryImpl(alunoDataSource);
+      
+      final atividadeDataSource = AtividadeFirebaseDataSource();
+      atividadeRepository = AtividadeRepositoryImpl(atividadeDataSource);
+      
+      final medicaoDataSource = MedicaoFirebaseDataSource();
+      medicaoRepository = MedicaoRepositoryImpl(medicaoDataSource);
+    }
     
     return MultiProvider(
       providers: [
