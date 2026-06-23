@@ -4,6 +4,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../controller/personal_dashboard_controller.dart';
 import '../controller/home_controller.dart';
 import '../widgets/dashboard_cards.dart';
+import '../widgets/dashboard_extensions_cards.dart';
 import '../../../aluno/domain/entities/aluno_entity.dart';
 
 class PersonalDashboardScreen extends StatelessWidget {
@@ -287,292 +288,7 @@ class PersonalDashboardScreen extends StatelessWidget {
     }
   }
 
-  Widget _buildFinancialKPIs(BuildContext context, PersonalDashboardController controller) {
-    final previsto = controller.faturamentoPrevisto;
-    final recebido = controller.faturamentoRecebido;
-    final churn = controller.taxaChurnPrevista;
-    final progress = previsto > 0 ? (recebido / previsto) : 0.0;
 
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 24),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: cardBackgroundAlt,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white12, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Resumo Financeiro Consolidado',
-            style: TextStyle(
-              color: textPrimary,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildKPICell('Previsto', 'R\$ ${previsto.toStringAsFixed(2)}', Colors.white70),
-              _buildKPICell('Recebido', 'R\$ ${recebido.toStringAsFixed(2)}', baseGreen),
-              _buildKPICell('Churn', '${churn.toStringAsFixed(0)}%', churn > 30 ? errorColor : Colors.amber),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Progresso de Recebimento',
-                style: TextStyle(color: textSecondary, fontSize: 12),
-              ),
-              Text(
-                '${(progress * 100).toStringAsFixed(0)}% pago',
-                style: const TextStyle(color: baseGreen, fontSize: 12, fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: progress,
-              backgroundColor: Colors.white10,
-              valueColor: const AlwaysStoppedAnimation<Color>(baseGreen),
-              minHeight: 8,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildKPICell(String label, String value, Color valueColor) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(color: textTertiary, fontSize: 11),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: TextStyle(
-              color: valueColor,
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAniversariantesCard(BuildContext context, PersonalDashboardController controller) {
-    final aniversariantes = controller.aniversariantesDeHoje;
-    if (aniversariantes.isEmpty) return const SizedBox.shrink();
-
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 24),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E1C24), // Subtle dark purple tint for celebration
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF5D3E82).withOpacity(0.4), width: 1.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: const [
-              Icon(Icons.cake_rounded, color: Colors.purpleAccent, size: 20),
-              SizedBox(width: 8),
-              Text(
-                'Aniversariantes de Hoje! 🎉',
-                style: TextStyle(
-                  color: textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ...aniversariantes.map((aluno) {
-            final actionId = 'birthday_${aluno.id}';
-            final isActionLoading = controller.loadingStates[actionId] ?? false;
-
-            return Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundImage: const AssetImage('assets/images/profile.png'),
-                    backgroundColor: baseGreen.withOpacity(0.1),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          aluno.nome,
-                          style: const TextStyle(
-                            color: textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        const Text(
-                          'Que tal mandar um parabéns?',
-                          style: TextStyle(
-                            color: textSecondary,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    onPressed: isActionLoading
-                        ? null
-                        : () => _openAniversarioModal(context, aluno, controller),
-                    icon: isActionLoading
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              color: baseGreen,
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : const Icon(
-                            Icons.cake_rounded,
-                            color: Colors.purpleAccent,
-                            size: 24,
-                          ),
-                    style: IconButton.styleFrom(
-                      backgroundColor: const Color(0xFF2C1E3C),
-                      padding: const EdgeInsets.all(10),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLeaderboardCard(BuildContext context, PersonalDashboardController controller) {
-    final leaderboard = controller.rankingAssiduidade;
-    if (leaderboard.isEmpty) return const SizedBox.shrink();
-
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 24),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: cardBackgroundAlt,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white12, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: const [
-              Icon(Icons.emoji_events_rounded, color: Colors.amber, size: 20),
-              SizedBox(width: 8),
-              Text(
-                'Ranking de Assiduidade (Semana)',
-                style: TextStyle(
-                  color: textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ...leaderboard.asMap().entries.map((entry) {
-            final index = entry.key;
-            final item = entry.value;
-            final rank = index + 1;
-            final nome = item.nome;
-            final quantidade = item.atividadesContagemSemana;
-
-            Color rankColor;
-            IconData rankIcon;
-            if (rank == 1) {
-              rankColor = Colors.amber;
-              rankIcon = Icons.workspace_premium;
-            } else if (rank == 2) {
-              rankColor = const Color(0xFFC0C0C0); // Silver
-              rankIcon = Icons.workspace_premium;
-            } else {
-              rankColor = const Color(0xFFCD7F32); // Bronze
-              rankIcon = Icons.workspace_premium;
-            }
-
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12.0),
-              child: Row(
-                children: [
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: rankColor.withOpacity(0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      rankIcon,
-                      color: rankColor,
-                      size: 16,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      nome,
-                      style: const TextStyle(
-                        color: textPrimary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    '$quantidade ${quantidade == 1 ? "treino" : "treinos"}',
-                    style: const TextStyle(
-                      color: baseGreen,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -664,10 +380,23 @@ class PersonalDashboardScreen extends StatelessWidget {
             ],
 
             // KPIs rápidos e financeiros
-            _buildFinancialKPIs(context, controller),
+            FinancialKpiCard(
+              previsto: controller.faturamentoPrevisto,
+              recebido: controller.faturamentoRecebido,
+              churn: controller.taxaChurnPrevista,
+            ),
 
             // Aniversariantes do Dia
-            _buildAniversariantesCard(context, controller),
+            if (controller.aniversariantesDeHoje.isNotEmpty)
+              ...controller.aniversariantesDeHoje.map((aluno) {
+                final actionId = 'birthday_${aluno.id}';
+                final isActionLoading = controller.loadingStates[actionId] ?? false;
+                return AniversarianteCard(
+                  aluno: aluno,
+                  isLoading: isActionLoading,
+                  onSendCongratulations: () => _openAniversarioModal(context, aluno, controller),
+                );
+              }),
 
             // 1. Quadro A/B - Alertas Críticos de Performance/Retenção
             const Row(
@@ -707,7 +436,9 @@ class PersonalDashboardScreen extends StatelessWidget {
             const SizedBox(height: 28),
 
             // Ranking de Assiduidade (Leaderboard)
-            _buildLeaderboardCard(context, controller),
+            LeaderboardWidget(
+              topAlunos: controller.rankingAssiduidade,
+            ),
 
             // 2. Quadro A - Agenda do Dia
             const Row(
