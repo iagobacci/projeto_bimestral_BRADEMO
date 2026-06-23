@@ -20,9 +20,11 @@ class PersonalDashboardScreen extends StatelessWidget {
 
   // Função para abrir o modal de contexto para incentivar o aluno (Quadro B)
   void _openIncentivoModal(BuildContext context, AlunoEntity aluno, PersonalDashboardController controller) {
-    final messageController = TextEditingController(
-      text: 'Olá ${aluno.nome.split(' ').first}, notei que você ficou sem registrar atividades físicas essa semana. Vamos agendar um treino para amanhã e recuperar o ritmo? 💪',
-    );
+    final String defaultMsg = aluno.alunoStatus == 'estagnado'
+        ? 'Olá ${aluno.nome.split(' ').first}, notei que o teu rendimento no agachamento estagnou nos últimos 7 dias. Vamos ajustar? 💪'
+        : 'Olá ${aluno.nome.split(' ').first}, notei que o teu rendimento geral teve uma queda recente. Vamos marcar de ajustar o treino? 💪';
+
+    final messageController = TextEditingController(text: defaultMsg);
 
     showModalBottomSheet(
       context: context,
@@ -98,8 +100,12 @@ class PersonalDashboardScreen extends StatelessWidget {
                     final actionId = 'incentive_${aluno.id}';
                     controller.setLoadingState(actionId, true);
 
-                    // Simula envio e resposta de sucesso
-                    await Future.delayed(const Duration(seconds: 1));
+                    // Dispara o WhatsApp com url_launcher
+                    await controller.dispararWhatsApp(
+                      telefone: aluno.telefone ?? '',
+                      mensagem: messageController.text,
+                    );
+
                     controller.setLoadingState(actionId, false);
 
                     if (context.mounted) {
@@ -134,8 +140,17 @@ class PersonalDashboardScreen extends StatelessWidget {
     final actionId = 'cobranca_${aluno.id}';
     controller.setLoadingState(actionId, true);
 
-    // Simula requisição/processamento do Twilio/WhatsApp de Cobrança
+    // Simula processamento de backend (FastAPI/Python) por 1 segundo
     await Future.delayed(const Duration(seconds: 1));
+
+    // Dispara a URL do WhatsApp com a mensagem de cobrança e chave Pix fictícia
+    final String mensagem = 'Olá ${aluno.nome.split(' ').first}, lembrete de mensalidade pendente no valor de R\$ ${aluno.valorPendente.toStringAsFixed(2)}. Regularize usando a chave Pix fictícia: pix@healthpulse.com.br. Obrigado!';
+
+    await controller.dispararWhatsApp(
+      telefone: aluno.telefone ?? '',
+      mensagem: mensagem,
+    );
+
     controller.setLoadingState(actionId, false);
 
     if (context.mounted) {

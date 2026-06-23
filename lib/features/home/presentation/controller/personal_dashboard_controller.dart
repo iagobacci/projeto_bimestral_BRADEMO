@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../aluno/domain/repositories/aluno_repository.dart';
 import '../../../aluno/domain/entities/aluno_entity.dart';
 
@@ -54,5 +55,27 @@ class PersonalDashboardController extends ChangeNotifier {
   void setLoadingState(String actionId, bool isLoading) {
     _loadingStates[actionId] = isLoading;
     notifyListeners();
+  }
+
+  // Dispara mensagem no WhatsApp usando o url_launcher
+  Future<bool> dispararWhatsApp({required String telefone, required String mensagem}) async {
+    // Sanitização simples do telefone
+    String cleanPhone = telefone.replaceAll(RegExp(r'\D'), '');
+    if (cleanPhone.length == 10 || cleanPhone.length == 11) {
+      cleanPhone = '55$cleanPhone';
+    }
+    
+    final String url = 'https://wa.me/$cleanPhone/?text=${Uri.encodeComponent(mensagem)}';
+    final Uri uri = Uri.parse(url);
+    
+    try {
+      if (await canLaunchUrl(uri)) {
+        return await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+      return false;
+    } catch (e) {
+      debugPrint("Erro ao disparar WhatsApp: $e");
+      return false;
+    }
   }
 }
