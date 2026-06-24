@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../../core/services/demo_mode.dart';
 import '../../../atividade/domain/repositories/atividade_repository.dart';
 import '../../../atividade/domain/entities/atividade_entity.dart';
 
@@ -48,6 +49,12 @@ class ActivityController extends ChangeNotifier {
   }
   
   Future<void> _loadAlunoId() async {
+    if (DemoMode.isDemoMode) {
+      _alunoId = DemoMode.currentUser.uid;
+      _loadAtividades();
+      return;
+    }
+
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
     
@@ -68,6 +75,17 @@ class ActivityController extends ChangeNotifier {
   }
 
   Future<void> refreshUserData() async {
+    if (DemoMode.isDemoMode) {
+      final newAlunoId = DemoMode.currentUser.uid;
+      if (_alunoId != newAlunoId) {
+        _alunoId = newAlunoId;
+        _atividades.clear();
+        await _loadAtividades();
+        notifyListeners();
+      }
+      return;
+    }
+
     // Recarregar dados do usuário atual apenas se necessário
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;

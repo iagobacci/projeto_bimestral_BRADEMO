@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
+import 'package:cloud_firestore/cloud_firestore.dart'; 
+import '../../../../core/services/demo_mode.dart';
 import 'package:trabalho01/features/form_screen/data/repositories/auth_repository_impl.dart';
 import 'package:trabalho01/features/aluno/data/datasources/aluno_firebase_datasource.dart';
 import 'package:trabalho01/features/aluno/domain/entities/aluno_entity.dart';
-import 'package:cloud_firestore/cloud_firestore.dart'; 
 
 class FormController extends ChangeNotifier {
   String? email;
@@ -64,7 +64,7 @@ class FormController extends ChangeNotifier {
           tipoUsuario: tipoUsuario,
         );
 
-        if (tipoUsuario == 'aluno') {
+        if (tipoUsuario == 'aluno' && !DemoMode.isDemoMode) {
           final currentUser = FirebaseAuth.instance.currentUser;
           if (currentUser != null) {
             final alunoDataSource = AlunoFirebaseDataSource();

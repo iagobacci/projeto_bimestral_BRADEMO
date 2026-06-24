@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../../core/theme/app_theme.dart' show baseGreen, scaffoldBackground, textPrimary, textSecondary, widgetsColor, cardBackgroundAlt, errorColor;
+import '../../../../core/services/demo_mode.dart';
 import '../controller/atividade_controller.dart';
 import 'atividade_form_screen.dart';
 import '../../../aluno/presentation/controller/aluno_controller.dart';
@@ -39,6 +40,20 @@ class _AtividadeListScreenState extends State<AtividadeListScreen> {
   }
 
   Future<void> _loadTipoUsuario() async {
+    if (DemoMode.isDemoMode) {
+      setState(() {
+        _tipoUsuario = DemoMode.currentUser.tipoUsuario ?? 'aluno';
+        _isLoadingTipoUsuario = false;
+        if (_tipoUsuario == 'aluno') {
+          _selectedAlunoId = DemoMode.currentUser.uid;
+        }
+      });
+      if (_selectedAlunoId != null) {
+        context.read<AtividadeController>().loadAtividadesByAluno(_selectedAlunoId!);
+      }
+      return;
+    }
+
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
       try {
@@ -330,19 +345,23 @@ class _AtividadeListScreenState extends State<AtividadeListScreen> {
           String? alunoIdToUse = _selectedAlunoId;
           
           if (_tipoUsuario == 'aluno') {
-            final user = FirebaseAuth.instance.currentUser;
-            if (user != null) {
-              try {
-                final alunoQuery = await FirebaseFirestore.instance
-                    .collection('alunos')
-                    .where('userId', isEqualTo: user.uid)
-                    .limit(1)
-                    .get();
-                if (alunoQuery.docs.isNotEmpty) {
-                  alunoIdToUse = alunoQuery.docs.first.id;
+            if (DemoMode.isDemoMode) {
+              alunoIdToUse = DemoMode.currentUser.uid;
+            } else {
+              final user = FirebaseAuth.instance.currentUser;
+              if (user != null) {
+                try {
+                  final alunoQuery = await FirebaseFirestore.instance
+                      .collection('alunos')
+                      .where('userId', isEqualTo: user.uid)
+                      .limit(1)
+                      .get();
+                  if (alunoQuery.docs.isNotEmpty) {
+                    alunoIdToUse = alunoQuery.docs.first.id;
+                  }
+                } catch (e) {
+                  // Erro ao buscar aluno
                 }
-              } catch (e) {
-                // Erro ao buscar aluno
               }
             }
           }

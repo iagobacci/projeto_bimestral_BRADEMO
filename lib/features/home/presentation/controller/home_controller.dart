@@ -3,6 +3,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/services/demo_mode.dart';
 import '../../../aluno/domain/repositories/aluno_repository.dart';
 import '../../../medicao/domain/repositories/medicao_repository.dart';
 import '../../../aluno/domain/entities/aluno_entity.dart';
@@ -45,6 +46,15 @@ class HomeController extends ChangeNotifier {
   ];
 
   Future<void> refreshUserData() async {
+    if (DemoMode.isDemoMode) {
+      final newUserId = DemoMode.currentUser.uid;
+      if (_currentUserId != newUserId) {
+        _currentUserId = newUserId;
+        await _loadData();
+      }
+      return;
+    }
+
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
     
@@ -64,6 +74,44 @@ class HomeController extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     
+    if (DemoMode.isDemoMode) {
+      _userName = DemoMode.currentUser.nome;
+      final tipoUsuario = DemoMode.currentUser.tipoUsuario ?? 'aluno';
+      
+      if (tipoUsuario == 'aluno') {
+        final aluno = DemoMode.alunos.firstWhere(
+          (a) => a.userId == DemoMode.currentUser.uid,
+          orElse: () => DemoMode.alunos.first,
+        );
+        
+        _userWeight = aluno.peso != null ? "${aluno.peso!.toStringAsFixed(1)} KG" : "- KG";
+        _userHeight = aluno.altura != null ? "${aluno.altura!.toStringAsFixed(2)} M" : "- M";
+        
+        final hoje = DateTime.now();
+        final idade = hoje.year - aluno.dataNascimento.year;
+        _userAge = "$idade anos";
+        _userDataNascimento = DateFormat('dd/MM/yyyy').format(aluno.dataNascimento);
+        
+        final studentMedicoes = DemoMode.medicoes.where((m) => m.alunoId == aluno.id).toList();
+        if (studentMedicoes.isNotEmpty) {
+          final totalBpm = studentMedicoes.fold(0, (sum, m) => sum + m.batimentosPorMinuto);
+          final avgBpm = (totalBpm / studentMedicoes.length).round();
+          _heartRateAvg = "$avgBpm bpm";
+        } else {
+          _heartRateAvg = "-";
+        }
+      } else {
+        _userWeight = "-";
+        _userHeight = "-";
+        _userAge = "-";
+        _userDataNascimento = null;
+        _heartRateAvg = "-";
+      }
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
     final user = FirebaseAuth.instance.currentUser;
     if (user == null || alunoRepository == null) {
       _isLoading = false;
