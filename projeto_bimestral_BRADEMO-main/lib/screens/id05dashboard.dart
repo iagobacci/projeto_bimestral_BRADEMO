@@ -48,7 +48,7 @@ Row(
   mainAxisAlignment: MainAxisAlignment.spaceBetween,
   children: [
 
-    // TEXTO / SAUDAÇÃO
+    // TEXTO
     const Text(
       "Dashboard",
       style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
@@ -58,13 +58,12 @@ Row(
     Row(
       children: [
 
-        // 🔍 LUPA
+        //  LUPA
         IconButton(
           icon: const Icon(Icons.search, color: Colors.white),
           onPressed: () {},
         ),
 
-        // 🔔 NOTIFICAÇÃO COM BADGE
         Stack(
           children: [
 
