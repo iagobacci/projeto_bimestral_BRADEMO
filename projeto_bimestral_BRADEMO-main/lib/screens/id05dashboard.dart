@@ -140,10 +140,6 @@ class DashboardPage extends StatelessWidget {
 
           const SizedBox(height: 20),
 
-          const Text(
-            "Dashboard",
-            style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-          ),
 
           const Text.rich(
             TextSpan(
@@ -175,7 +171,7 @@ class DashboardPage extends StatelessWidget {
                 "Agenda do Dia",
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
-              Text("21 de Maio, 2025", style: TextStyle(color: Colors.green)),
+              Text("21 de Junho, 2026", style: TextStyle(color: Colors.green)),
             ],
           ),
           const SizedBox(height: 12),
